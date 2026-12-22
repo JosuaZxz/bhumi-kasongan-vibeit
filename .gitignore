@@ -1,0 +1,17 @@
+.vercel
+.env*
+node_modules/
+.next/
+out/
+coverage/
+.backups/
+/output/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+*.pem
+*.key
+*.bundle
+.DS_Store
+Thumbs.db
+HANDOFF_CODEX.md
