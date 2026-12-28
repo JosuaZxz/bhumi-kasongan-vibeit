@@ -34,11 +34,17 @@ export function LocationFaqFooter() {
                       <span>{faq.question}</span>
                       <ChevronDown aria-hidden="true" size={16} />
                     </button>
-                    {isOpen && (
-                      <p id={`faq-panel-${faq.id}`} className="faq-hairline-answer">
-                        {faq.answer}
-                      </p>
-                    )}
+                    <div
+                      id={`faq-panel-${faq.id}`}
+                      className={`faq-hairline-answer-shell${isOpen ? " is-open" : ""}`}
+                      aria-hidden={!isOpen}
+                    >
+                      <div className="faq-hairline-answer-inner">
+                        <p className="faq-hairline-answer">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 );
               })}

@@ -673,7 +673,13 @@ button, select, a { transition: color .25s, background-color .25s, border-color 
   z-index: 2;
   background-color: var(--paper);
   color: var(--ink);
+  height: 500dvh;
   padding: 112px 0 80px;
+}
+
+.process-section > .container {
+  position: sticky;
+  top: 112px;
 }
 
 .process-headline-row {
@@ -2252,6 +2258,7 @@ button, select, a { transition: color .25s, background-color .25s, border-color 
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .btn-obsidian-line:hover {
@@ -2302,13 +2309,37 @@ button, select, a { transition: color .25s, background-color .25s, border-color 
   cursor: pointer;
 }
 
+.faq-hairline-answer-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.32s var(--ease-snap),
+    opacity 0.22s ease;
+}
+
+.faq-hairline-answer-shell.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.faq-hairline-answer-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .faq-hairline-answer {
   margin: 0;
   padding: 0 0 18px;
   font-size: 0.9375rem;
   color: var(--ink-light-muted);
+  transform: translateY(-4px);
+  transition: transform 0.32s var(--ease-snap);
 }
 
+.faq-hairline-answer-shell.is-open .faq-hairline-answer {
+  transform: translateY(0);
+}
 .location-hairline-panel {
   border-top: 0.5px solid var(--hairline-dark);
   padding: 20px 0;
@@ -2483,6 +2514,7 @@ button, select, a { transition: color .25s, background-color .25s, border-color 
 }
 @media (max-width:680px) {
   .container:not(.anatomy-grid) { width: 89%; }
+  .process-section > .container { top: 94px; }
   .process-section,.catalog-stone-section,.order-obsidian-section { padding: 94px 0 60px; }
   .crunch-rail-track { grid-template-columns:repeat(5, minmax(112px,1fr)); overflow-x:auto; gap:12px; padding:12px 0; scroll-snap-type:x mandatory; }
   .crunch-rail-card { scroll-snap-align:start; transform:none; }
