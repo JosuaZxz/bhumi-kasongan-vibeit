@@ -673,13 +673,22 @@ button, select, a { transition: color .25s, background-color .25s, border-color 
   z-index: 2;
   background-color: var(--paper);
   color: var(--ink);
-  height: 500dvh;
   padding: 112px 0 80px;
 }
 
-.process-sticky-anchor {
-  position: sticky;
+.process-sticky-anchor > .container {
   top: 112px;
+}
+
+.process-sticky-anchor[data-pinned] > .container {
+  position: sticky;
+}
+
+/* Four transitions between the five stages, independent of the introduction. */
+.process-sticky-anchor[data-pinned]::after {
+  content: "";
+  display: block;
+  height: 400svh;
 }
 
 .process-headline-row {
@@ -809,10 +818,14 @@ button, select, a { transition: color .25s, background-color .25s, border-color 
   gap: 14px;
 }
 
-.process-readout-copy {
+/* Reserve space for the longest description so changing steps never shifts the controls. */
+.process-readout-stack {
+  display: grid;
   text-align: center;
-  max-width: 62ch;
+  max-width: min(100%, 62ch);
 }
+.process-readout-copy { grid-area: 1 / 1; }
+.process-readout-copy[aria-hidden="true"] { visibility: hidden; }
 
 .process-readout-title {
   margin: 0 0 8px;
@@ -2514,7 +2527,7 @@ button, select, a { transition: color .25s, background-color .25s, border-color 
 }
 @media (max-width:680px) {
   .container:not(.anatomy-grid) { width: 89%; }
-  .process-sticky-anchor { top: 76px; }
+  .process-sticky-anchor > .container { top: 76px; }
   .process-section,.catalog-stone-section,.order-obsidian-section { padding: 94px 0 60px; }
   .process-section { padding-top: 80px; }
   .process-headline-row { margin-bottom: 16px; }
@@ -2523,6 +2536,7 @@ button, select, a { transition: color .25s, background-color .25s, border-color 
   .crunch-rail-wire {display:none;}
   .vernier-ruler-bar {padding:8px; gap:4px; border-radius:8px;}
   .vernier-track { gap:0; }
+  .vernier-stop { gap:6px; }
   .vernier-tag { width:100%; text-align:center; }
   .filter-tabs { gap:6px; }
   .filter-tab-btn { padding:5px 10px; font-size:.74rem; }
@@ -2531,6 +2545,41 @@ button, select, a { transition: color .25s, background-color .25s, border-color 
   .order-row-two, .atelier-size-grid, .atelier-zone-grid, .atelier-pack-grid, .atelier-distance-grid, .order-secondary-pair { grid-template-columns: 1fr; }
   .order-dossier { padding: 18px; }
   .order-dossier-row { font-size: 0.85rem; }
+}
+@media (max-height: 740px) and (max-width: 680px), (max-height: 680px) {
+  .process-section { padding-bottom: 20px; }
+  .process-sticky-anchor > .container { top: 76px; }
+  .crunch-rail-stage { padding: 4px 0 10px; }
+  .crunch-rail-wire { top: 18px; }
+  .crunch-rail-card { gap: 5px; }
+  .crunch-thumb-box { max-height: clamp(86px, 15svh, 140px); }
+  .process-minimal-readout { margin-top: 0; gap: 10px; }
+  .process-readout-title { font-size: 1.2rem; line-height: 1.2; }
+  .process-readout-copy { line-height: 1.42; }
+  .vernier-ruler-bar { padding-block: 5px; }
+}
+@media (max-height: 600px) and (max-width: 599px) {
+  .crunch-rail-stage { padding-bottom: 0; }
+  .crunch-rail-track { padding-block: 8px; }
+}
+@media (max-height: 600px) and (max-width: 599px), (max-height: 525px) {
+  .crunch-rail-card { position: relative; }
+  .crunch-step-badge { position: absolute; top: 4px; left: 4px; width: 23px; height: 23px; }
+  .process-readout-title { margin-bottom: 4px; }
+  .process-readout-why { margin-top: 4px; }
+}
+@media (max-height: 525px) and (min-width: 600px) {
+  .process-sticky-anchor > .container { top: 60px; }
+  .crunch-rail-wire { display: none; }
+  .crunch-rail-stage { padding: 8px 0; }
+  .crunch-rail-track { padding-block: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .crunch-rail-label { font-size: .75rem; }
+  .crunch-rail-card { padding: 0; transform: none; }
+  .crunch-rail-card:is(:hover, .is-active) { transform: none; }
+  .crunch-thumb-box { max-height: clamp(50px, 15svh, 78px); }
+  .process-readout-stack { max-width: 84ch; }
+  .vernier-ruler-bar { padding: 2px 12px; }
+  .vernier-tag { width: auto; }
 }
 @media (max-width: 540px) {
   .atelier-model-grid, .atelier-finish-grid { grid-template-columns: 1fr; }

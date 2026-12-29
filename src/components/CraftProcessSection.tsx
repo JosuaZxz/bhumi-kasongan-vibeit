@@ -56,47 +56,57 @@ const RAIL_ITEMS = [
 export function CraftProcessSection() {
 	const { t, data, en } = useLanguage();
 	const [activeStep, setActiveStep] = useState<number>(1);
-	const processSectionRef = useRef<HTMLElement>(null);
+	const runwayRef = useRef<HTMLDivElement>(null);
+	const panelRef = useRef<HTMLDivElement>(null);
 	const railTrackRef = useRef<HTMLDivElement>(null);
+	const scrollRange = useRef({ inset: 0, distance: 0 });
+	const stepCount = data.stages.length;
 
 	const changeStep = (step: number) => {
-		const nextStep = Math.max(1, Math.min(data.stages.length, step));
-		const section = processSectionRef.current;
-		if (section) {
-			const travel = Math.max(1, section.offsetHeight - window.innerHeight);
-			const progress = (nextStep - 1) / Math.max(1, data.stages.length - 1);
-			const sectionTop = section.getBoundingClientRect().top + window.scrollY;
-			window.scrollTo(0, sectionTop + progress * travel);
+		const runway = runwayRef.current;
+		const { inset, distance } = scrollRange.current;
+		if (runway && distance > 0) {
+			const start = runway.getBoundingClientRect().top + window.scrollY - inset;
+			window.scrollTo(0, start + ((step - 1) / (stepCount - 1)) * distance);
 		}
-		setActiveStep(nextStep);
+		setActiveStep(step);
 	};
 
 	useEffect(() => {
-		const section = processSectionRef.current;
-		if (!section) return;
+		const runway = runwayRef.current;
+		const panel = panelRef.current;
+		if (!runway || !panel) return;
 
 		const updateStepFromScroll = () => {
-			const rect = section.getBoundingClientRect();
-			const viewportHeight = Math.max(1, window.innerHeight);
-			const travel = Math.max(1, section.offsetHeight - viewportHeight);
-			const progress = Math.max(0, Math.min(1, -rect.top / travel));
-			const nextStep = Math.min(
-				data.stages.length,
-				Math.max(1, Math.round(progress * (data.stages.length - 1)) + 1)
-			);
-
-			setActiveStep((current) => (current === nextStep ? current : nextStep));
+			const { inset, distance } = scrollRange.current;
+			if (!distance) return;
+			const offset = inset - runway.getBoundingClientRect().top;
+			const progress = Math.max(0, Math.min(1, offset / distance));
+			setActiveStep(Math.round(progress * (stepCount - 1)) + 1);
 		};
 
-		updateStepFromScroll();
+		// Only pin the panel when the entire tallest step fits below the header.
+		const measure = () => {
+			const inset = parseFloat(getComputedStyle(panel).top);
+			const fits = inset + panel.offsetHeight + 12 <= window.innerHeight;
+			runway.toggleAttribute("data-pinned", fits);
+			const distance = runway.offsetHeight - panel.offsetHeight;
+			scrollRange.current = { inset, distance: fits ? distance : 0 };
+			updateStepFromScroll();
+		};
+
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(panel);
 		window.addEventListener("scroll", updateStepFromScroll, { passive: true });
-		window.addEventListener("resize", updateStepFromScroll, { passive: true });
+		window.addEventListener("resize", measure);
 
 		return () => {
+			observer.disconnect();
 			window.removeEventListener("scroll", updateStepFromScroll);
-			window.removeEventListener("resize", updateStepFromScroll);
+			window.removeEventListener("resize", measure);
 		};
-	}, [data.stages.length]);
+	}, [stepCount]);
 
 	useEffect(() => {
 		const track = railTrackRef.current;
@@ -130,7 +140,6 @@ export function CraftProcessSection() {
 			id="proses"
 			className="process-section"
 			aria-labelledby="proses-heading"
-			ref={processSectionRef}
 		>
 			<div className="container">
 				<div className="process-headline-row">
@@ -148,8 +157,8 @@ export function CraftProcessSection() {
 				</div>
 			</div>
 
-			<div className="process-sticky-anchor">
-				<div className="container">
+			<div className="process-sticky-anchor" ref={runwayRef}>
+				<div className="container" ref={panelRef}>
 					<div className="crunch-rail-stage">
 						<div className="crunch-rail-wire" aria-hidden="true" />
 						<div className="crunch-rail-track" ref={railTrackRef}>
@@ -190,13 +199,21 @@ export function CraftProcessSection() {
 					</div>
 
 					<div className="process-minimal-readout">
-						<div className="process-readout-copy">
-							<h3 className="process-readout-title">
-								<span className="tabular-nums">0{currentStage.step}.</span>{" "}
-								{currentStage.title}
-							</h3>
-							<p className="process-readout-desc">{currentStage.detail}</p>
-							<p className="process-readout-why">{currentStage.whyItMatters}</p>
+						<div className="process-readout-stack">
+							{data.stages.map((stage) => (
+								<div
+									key={stage.step}
+									className="process-readout-copy"
+									aria-hidden={stage.step !== activeStep}
+								>
+									<h3 className="process-readout-title">
+										<span className="tabular-nums">0{stage.step}.</span>{" "}
+										{stage.title}
+									</h3>
+									<p className="process-readout-desc">{stage.detail}</p>
+									<p className="process-readout-why">{stage.whyItMatters}</p>
+								</div>
+							))}
 						</div>
 
 						<div
