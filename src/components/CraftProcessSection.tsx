@@ -57,9 +57,17 @@ export function CraftProcessSection() {
 	const { t, data, en } = useLanguage();
 	const [activeStep, setActiveStep] = useState<number>(1);
 	const processSectionRef = useRef<HTMLElement>(null);
+	const railTrackRef = useRef<HTMLDivElement>(null);
 
 	const changeStep = (step: number) => {
 		const nextStep = Math.max(1, Math.min(data.stages.length, step));
+		const section = processSectionRef.current;
+		if (section) {
+			const travel = Math.max(1, section.offsetHeight - window.innerHeight);
+			const progress = (nextStep - 1) / Math.max(1, data.stages.length - 1);
+			const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+			window.scrollTo(0, sectionTop + progress * travel);
+		}
 		setActiveStep(nextStep);
 	};
 
@@ -90,6 +98,30 @@ export function CraftProcessSection() {
 		};
 	}, [data.stages.length]);
 
+	useEffect(() => {
+		const track = railTrackRef.current;
+		if (!track) return;
+
+		const syncActiveCard = () => {
+			if (window.innerWidth > 680) return;
+
+			const activeCard = track.querySelector<HTMLElement>(
+				`[data-step="${activeStep}"]`
+			);
+			if (!activeCard) return;
+
+			const left = activeCard.offsetLeft - (track.clientWidth - activeCard.offsetWidth) / 2;
+			const reduceMotion = window.matchMedia(
+				"(prefers-reduced-motion: reduce)"
+			).matches;
+			track.scrollTo({ left, behavior: reduceMotion ? "auto" : "smooth" });
+		};
+
+		syncActiveCard();
+		window.addEventListener("resize", syncActiveCard, { passive: true });
+		return () => window.removeEventListener("resize", syncActiveCard);
+	}, [activeStep]);
+
 	const currentStage =
 		data.stages.find((s) => s.step === activeStep) ?? data.stages[0];
 
@@ -114,90 +146,94 @@ export function CraftProcessSection() {
 						)}
 					</p>
 				</div>
+			</div>
 
-				{/* Horizontal Hanging Craft Showcase Line (frame_0006 Pick Your Crunch architecture) */}
-				<div className="crunch-rail-stage">
-					<div className="crunch-rail-wire" aria-hidden="true" />
-					<div className="crunch-rail-track">
-						{RAIL_ITEMS.map((item) => {
-							const copy = en ? english.stages[item.step - 1] : item;
-							const isCurr = item.step === activeStep;
-							return (
-								<button
-									key={item.step}
-									type="button"
-									className={`crunch-rail-card ${
-										isCurr ? "is-active" : ""
-									}`}
-									style={{ "--card-tilt": item.tilt } as React.CSSProperties}
-									aria-pressed={isCurr}
-									onClick={() => changeStep(item.step)}
-								>
-									<span className="crunch-step-badge tabular-nums">
-										0{item.step}
-									</span>
-									<div className="crunch-thumb-box">
-										<img
-											src={item.imgSrc}
-											alt={copy.imgAlt}
-											width={item.width}
-											height={item.height}
-											loading="lazy"
-										/>
-									</div>
-									<span className="crunch-rail-label">
-										{copy.shortLabel}
-									</span>
-								</button>
-							);
-						})}
-					</div>
-				</div>
-
-				<div className="process-minimal-readout">
-					<div className="process-readout-copy">
-						<h3 className="process-readout-title">
-							<span className="tabular-nums">0{currentStage.step}.</span>{" "}
-							{currentStage.title}
-						</h3>
-						<p className="process-readout-desc">{currentStage.detail}</p>
-						<p className="process-readout-why">{currentStage.whyItMatters}</p>
-					</div>
-
-					<div
-						className="vernier-ruler-bar"
-						role="group"
-						aria-label={t("Pilih tahapan proses pembakaran")}
-					>
-						<span className="vernier-counter tabular-nums">
-							0{activeStep} / 05
-						</span>
-						<div className="vernier-track">
-							{data.stages.map((stage) => {
-								const isCurr = stage.step === activeStep;
+			<div className="process-sticky-anchor">
+				<div className="container">
+					<div className="crunch-rail-stage">
+						<div className="crunch-rail-wire" aria-hidden="true" />
+						<div className="crunch-rail-track" ref={railTrackRef}>
+							{RAIL_ITEMS.map((item) => {
+								const copy = en ? english.stages[item.step - 1] : item;
+								const isCurr = item.step === activeStep;
 								return (
 									<button
-										key={stage.step}
+										key={item.step}
 										type="button"
-										className={`vernier-stop ${
+										className={`crunch-rail-card ${
 											isCurr ? "is-active" : ""
 										}`}
-										aria-label={`${t("Lihat tahap")} 0${stage.step}: ${stage.title}`}
+										data-step={item.step}
+										style={{ "--card-tilt": item.tilt } as React.CSSProperties}
 										aria-pressed={isCurr}
-										onClick={() => changeStep(stage.step)}
+										onClick={() => changeStep(item.step)}
 									>
-										<span className="vernier-needle" />
-										<span className="vernier-sub-ticks" aria-hidden="true">
-											<i />
-											<i />
-											<i />
-											<i />
+										<span className="crunch-step-badge tabular-nums">
+											0{item.step}
+										</span>
+										<div className="crunch-thumb-box">
+											<img
+												src={item.imgSrc}
+												alt={copy.imgAlt}
+												width={item.width}
+												height={item.height}
+												loading="lazy"
+											/>
+										</div>
+										<span className="crunch-rail-label">
+											{copy.shortLabel}
 										</span>
 									</button>
 								);
 							})}
 						</div>
-						<span className="vernier-tag">{currentStage.durationHint}</span>
+					</div>
+
+					<div className="process-minimal-readout">
+						<div className="process-readout-copy">
+							<h3 className="process-readout-title">
+								<span className="tabular-nums">0{currentStage.step}.</span>{" "}
+								{currentStage.title}
+							</h3>
+							<p className="process-readout-desc">{currentStage.detail}</p>
+							<p className="process-readout-why">{currentStage.whyItMatters}</p>
+						</div>
+
+						<div
+							className="vernier-ruler-bar"
+							role="group"
+							aria-label={t("Pilih tahapan proses pembakaran")}
+						>
+							<span className="vernier-counter tabular-nums">
+								0{activeStep} / 05
+							</span>
+							<div className="vernier-track">
+								{data.stages.map((stage) => {
+									const isCurr = stage.step === activeStep;
+									return (
+										<button
+											key={stage.step}
+											type="button"
+											className={`vernier-stop ${
+												isCurr ? "is-active" : ""
+											}`}
+											aria-label={`${t("Lihat tahap")} 0${stage.step}: ${stage.title}`}
+											aria-pressed={isCurr}
+											onClick={() => changeStep(stage.step)}
+										>
+											<span className="vernier-needle" />
+											<span className="vernier-sub-ticks" aria-hidden="true">
+												<i />
+												<i />
+												<i />
+												<i />
+											</span>
+										</button>
+									);
+								})}
+							</div>
+							<span className="vernier-tag">{currentStage.durationHint}</span>
+						</div>
 					</div>
 				</div>
 			</div>

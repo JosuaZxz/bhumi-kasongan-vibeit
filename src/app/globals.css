@@ -677,7 +677,7 @@ button, select, a { transition: color .25s, background-color .25s, border-color 
   padding: 112px 0 80px;
 }
 
-.process-section > .container {
+.process-sticky-anchor {
   position: sticky;
   top: 112px;
 }
@@ -2514,8 +2514,10 @@ button, select, a { transition: color .25s, background-color .25s, border-color 
 }
 @media (max-width:680px) {
   .container:not(.anatomy-grid) { width: 89%; }
-  .process-section > .container { top: 94px; }
+  .process-sticky-anchor { top: 76px; }
   .process-section,.catalog-stone-section,.order-obsidian-section { padding: 94px 0 60px; }
+  .process-section { padding-top: 80px; }
+  .process-headline-row { margin-bottom: 16px; }
   .crunch-rail-track { grid-template-columns:repeat(5, minmax(112px,1fr)); overflow-x:auto; gap:12px; padding:12px 0; scroll-snap-type:x mandatory; }
   .crunch-rail-card { scroll-snap-align:start; transform:none; }
   .crunch-rail-wire {display:none;}
